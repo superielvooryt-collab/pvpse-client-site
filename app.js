@@ -148,3 +148,14 @@
     modules.forEach(i => {i.checked = true;updateModule(i);});
   });
 })();
+
+;(() => {
+  const values={Competitive:[6,5,120,"OFF"],Balanced:[10,8,120,"OFF"],Visual:[16,10,60,"ON"]};
+  const buttons=[...document.querySelectorAll("[data-profile]")];
+  buttons.forEach(b=>b.addEventListener("click",()=>{
+    const p=b.dataset.profile; const value=values[p]; if(!value)return;
+    ["p-render","p-sim","p-fps","p-sync"].forEach((id,i)=>{const el=document.getElementById(id);if(el)el.textContent=value[i];});
+    const preview=document.getElementById("preview-profile");if(preview)preview.textContent=p;
+    buttons.forEach(other=>{const active=other===b;other.setAttribute("aria-pressed",String(active));other.classList.toggle("primary",active);other.classList.toggle("secondary",!active);});
+  }));
+})();
