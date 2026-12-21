@@ -23,3 +23,6 @@ Not affiliated with Mojang or Microsoft.
 
 ## Interactive Ignite experience
 The homepage contains a HUD demonstration with three palettes and independent module switches. Its sample numbers are illustrative, not live Minecraft telemetry. Original Web Audio interface sounds are off until a visitor enables them or explicitly presses Test sound. The SFX toggle and volume preferences are stored locally. No external sound downloads or autoplay are used.
+
+## Launcher preview
+The launcher page links to the separate, original PVPSE desktop launcher source in the `launcher-preview` branch of the PVPSE repository and its successful GitHub Actions Windows preview build. The preview is not a production release: live Microsoft/Xbox/Minecraft account authentication and game launch still require validation. GitHub artifacts may require sign-in and expire; the website does not claim that a finished public launcher release exists.
