@@ -17,7 +17,7 @@ Independent public website for the Minecraft Fabric client, deployed from this r
 Deploy the main branch. No build command, framework or dependencies are required. The publish directory is the repository root, configured in `netlify.toml`.
 
 ## Release updates
-The site currently describes v5.1.1. Edit the version text, hardware/software requirements and asset URLs in the physical HTML pages as new releases appear. The latest release link always points to GitHub's latest release page.
+The site currently describes v5.2.0. Edit the version text, hardware/software requirements and asset URLs in the physical HTML pages as new releases appear. The latest release link always points to GitHub's latest release page.
 
 Not affiliated with Mojang or Microsoft.
 
