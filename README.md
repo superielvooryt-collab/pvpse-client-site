@@ -20,3 +20,6 @@ Deploy the main branch. No build command, framework or dependencies are required
 The site currently describes v5.1.1. Edit the version text, hardware/software requirements and asset URLs in the physical HTML pages as new releases appear. The latest release link always points to GitHub's latest release page.
 
 Not affiliated with Mojang or Microsoft.
+
+## Interactive Ignite experience
+The homepage contains a HUD demonstration with three palettes and independent module switches. Its sample numbers are illustrative, not live Minecraft telemetry. Original Web Audio interface sounds are off until a visitor enables them or explicitly presses Test sound. The SFX toggle and volume preferences are stored locally. No external sound downloads or autoplay are used.
