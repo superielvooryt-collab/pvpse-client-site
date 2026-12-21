@@ -1,16 +1,22 @@
 # PVPSE Client Website
 
-Independent website for the PVPSE Minecraft Fabric client. The mod source and release assets remain in the [PVPSE repository](https://github.com/superielYT/PVPSE).
+Independent public website for the Minecraft Fabric client, deployed from this repository to Netlify. The client source and release assets remain in [PVPSE](https://github.com/superielYT/PVPSE).
 
-## Files
-- `index.html`: responsive Ignite-themed landing page, features, download links, installation and release notes.
-- `logo.png`: original client icon from PVPSE v5.1.1.
-- `netlify.toml`: static hosting configuration and basic security headers.
+## Pages
+- `index.html`: Ignite landing page and illustrative HUD.
+- `features.html`: filterable client features.
+- `downloads.html`: official client and resource pack downloads, requirements and release links.
+- `changelog.html`: recent releases.
+- `support.html`: installation, FAQ and issue tracker.
+
+## Design and preferences
+`styles.css` provides responsive Ignite branding with pixel accents. `logo.png` is the unchanged official v5.1.1 client icon; its flame is framed using CSS without stretching.
+`app.js` powers EN/NL/FR language preferences, mobile navigation, feature filters, scroll effects, and Calm / Smooth / Ignite FX motion modes. Reduced-motion system preferences are respected. Preferences are stored locally on the visitor's device.
 
 ## Netlify
-Connect this repository to a new Netlify project. Select the main branch. No build command or dependencies are required; the publishing directory is the repository root (`.`). Future commits will redeploy the site automatically.
+Deploy the main branch. No build command, framework or dependencies are required. The publish directory is the repository root, configured in `netlify.toml`.
 
-## Updating the website
-Update the version shown in `index.html` and the GitHub release links when a new release is available. The "Check GitHub for newer releases" link always leads to the latest release.
+## Release updates
+The site currently describes v5.1.1. Edit the version text, hardware/software requirements and asset URLs in the physical HTML pages as new releases appear. The latest release link always points to GitHub's latest release page.
 
-The website is not affiliated with Mojang or Microsoft.
+Not affiliated with Mojang or Microsoft.
