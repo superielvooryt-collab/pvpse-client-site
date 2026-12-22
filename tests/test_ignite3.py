@@ -57,7 +57,7 @@ with sync_playwright() as p:
  page.set_viewport_size({'width':390,'height':844})
  for f in ['index','launcher','downloads','community']:
   page.goto(base+f+'.html')
-  assert page.locator('body').evaluate('(el)=>el.scrollWidth <= innerWidth+1'), f+' mobile overflow'
+  assert page.locator('body').evaluate('(el)=>el.scrollWidth <= innerWidth+1'), (f+' mobile overflow',page.evaluate('Array.from(document.querySelectorAll(\"*\")).filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,20).map(e=>[e.tagName,e.className,e.getBoundingClientRect().right])'))
  page.emulate_media(reduced_motion='reduce')
  assert page.locator('html').evaluate('(e)=>e.classList.contains("motion-quiet")')
  assert not errors,errors
