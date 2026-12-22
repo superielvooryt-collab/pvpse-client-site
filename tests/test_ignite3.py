@@ -1,0 +1,64 @@
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+base=Path('.').resolve().as_uri()+'/'
+with sync_playwright() as p:
+ b=p.chromium.launch(args=['--no-sandbox'])
+ page=b.new_page(viewport={'width':1440,'height':900})
+ errors=[]
+ page.on('pageerror',lambda e: errors.append(str(e)))
+ for f in ['index','features','support','changelog','launcher','downloads','community']:
+  page.goto(base+f+'.html')
+  assert page.locator('a[href="community.html"]').count()>0, f
+  assert page.locator('body').evaluate('(el)=>el.scrollWidth <= innerWidth+1'),f
+  page.select_option('#language','nl')
+  assert page.locator('html').get_attribute('lang')=='nl'
+  page.select_option('#language','fr')
+  assert page.locator('html').get_attribute('lang')=='fr'
+ page.goto(base+'launcher.html')
+ page.click('[data-demo-tab="performance"]')
+ assert page.locator('#demo-performance').is_visible()
+ page.select_option('#demo-profile','Visual')
+ assert page.locator('#p-render').inner_text()=='16'
+ page.click('[data-demo-tab="home"]')
+ page.click('#demo-play')
+ assert page.locator('#demo-account').is_visible()
+ page.select_option('[data-platform-picker]','arm')
+ assert page.locator('[data-platform="arm"]').is_visible() and not page.locator('[data-platform="intel"]').is_visible()
+ page.goto(base+'downloads.html')
+ page.select_option('[data-platform-picker]','linux')
+ assert page.locator('[data-platform="linux"]').is_visible()
+ page.goto(base+'community.html')
+ page.select_option('#language','en')
+ page.click('[data-studio-preset="frost"]')
+ assert page.locator('#studio-color').input_value()=='#78d9ff'
+ page.click('#studio-export')
+ code=page.locator('#studio-code').input_value()
+ page.click('[data-studio-preset="minimal"]')
+ assert not page.locator('[data-widget="armor"]').is_visible()
+ page.fill('#studio-code',code)
+ page.click('#studio-import')
+ assert page.locator('[data-widget="armor"]').is_visible()
+ page.fill('#studio-code','{"version":1}')
+ page.click('#studio-import')
+ assert 'Invalid' in page.locator('#studio-result').inner_text()
+ widget=page.locator('[data-widget="fps"]')
+ old=widget.evaluate('(e)=>e.style.left')
+ r=widget.bounding_box()
+ page.mouse.move(r['x']+10,r['y']+10);page.mouse.down();page.mouse.move(r['x']+80,r['y']+40,steps=8);page.mouse.up()
+ assert widget.evaluate('(e)=>e.style.left')!=old
+ page.focus('#studio-stage')
+ page.keyboard.down('w')
+ assert page.locator('[data-key="w"]').evaluate('(e)=>e.classList.contains("pressed")')
+ page.keyboard.up('w')
+ page.click('#studio-save')
+ page.reload()
+ assert page.locator('#studio-color').input_value()=='#78d9ff'
+ page.set_viewport_size({'width':390,'height':844})
+ for f in ['index','launcher','downloads','community']:
+  page.goto(base+f+'.html')
+  assert page.locator('body').evaluate('(el)=>el.scrollWidth <= innerWidth+1'), f+' mobile overflow'
+ page.emulate_media(reduced_motion='reduce')
+ assert page.locator('html').evaluate('(e)=>e.classList.contains("motion-quiet")')
+ assert not errors,errors
+ print('PASS: navigation, 3 languages, desktop/mobile layout, launcher interactions, downloads, HUD drag, keystrokes, presets, validation, local save, reduced motion; no JS exceptions')
+ b.close()
