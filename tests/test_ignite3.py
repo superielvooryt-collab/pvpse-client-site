@@ -9,7 +9,7 @@ with sync_playwright() as p:
  for f in ['index','features','support','changelog','launcher','downloads','community']:
   page.goto(base+f+'.html')
   assert page.locator('a[href="community.html"]').count()>0, f
-  assert page.locator('body').evaluate('(el)=>el.scrollWidth <= innerWidth+1'),f
+  assert page.locator('body').evaluate('(el)=>el.scrollWidth <= innerWidth+1'), (f,page.evaluate('Array.from(document.querySelectorAll(\"*\")).filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,20).map(e=>[e.tagName,e.className,e.getBoundingClientRect().right])'))
   page.select_option('#language','nl')
   assert page.locator('html').get_attribute('lang')=='nl'
   page.select_option('#language','fr')
