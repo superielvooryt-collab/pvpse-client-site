@@ -59,6 +59,7 @@ with sync_playwright() as p:
   page.goto(base+f+'.html')
   assert page.locator('body').evaluate('(el)=>el.scrollWidth <= innerWidth+1'), (f+' mobile overflow',page.evaluate('Array.from(document.querySelectorAll(\"*\")).filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,20).map(e=>[e.tagName,e.className,e.getBoundingClientRect().right])'))
  page.emulate_media(reduced_motion='reduce')
+ page.wait_for_function('document.documentElement.classList.contains("motion-quiet")')
  assert page.locator('html').evaluate('(e)=>e.classList.contains("motion-quiet")')
  assert not errors,errors
  print('PASS: navigation, 3 languages, desktop/mobile layout, launcher interactions, downloads, HUD drag, keystrokes, presets, validation, local save, reduced motion; no JS exceptions')
