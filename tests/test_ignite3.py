@@ -14,6 +14,15 @@ with sync_playwright() as p:
   assert page.locator('html').get_attribute('lang')=='nl'
   page.select_option('#language','fr')
   assert page.locator('html').get_attribute('lang')=='fr'
+ page.goto(base+'features.html')
+ page.fill('#module-search','scrollzoom')
+ assert page.locator('[data-category]:visible').count()==1
+ page.fill('#module-search','')
+ assert page.locator('[data-category]:visible').count()>5
+ page.goto(base+'index.html')
+ page.select_option('#overdrive-preset','Turbo')
+ assert page.locator('#overdrive-distance').inner_text()=='4'
+ assert page.locator('#overdrive-simulation').inner_text()=='5'
  page.goto(base+'launcher.html')
  page.click('[data-demo-tab="performance"]')
  assert page.locator('#demo-performance').is_visible()
@@ -55,7 +64,7 @@ with sync_playwright() as p:
  page.reload()
  assert page.locator('#studio-color').input_value()=='#78d9ff'
  page.set_viewport_size({'width':390,'height':844})
- for f in ['index','launcher','downloads','community']:
+ for f in ['index','launcher','downloads','community','features']:
   page.goto(base+f+'.html')
   assert page.locator('body').evaluate('(el)=>el.scrollWidth <= innerWidth+1'), (f+' mobile overflow',page.evaluate('Array.from(document.querySelectorAll(\"*\")).filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,20).map(e=>[e.tagName,e.className,e.getBoundingClientRect().right])'))
  page.emulate_media(reduced_motion='reduce')
