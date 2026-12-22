@@ -148,7 +148,7 @@
 })();
 
 ;(() => {
-  const values={Competitive:[6,5,120,"OFF"],Balanced:[10,8,120,"OFF"],Visual:[16,10,60,"ON"]};
+  const values={Competitive:[6,5,120,"OFF"],Balanced:[10,8,120,"OFF"],Visual:[16,10,60,"ON"],Turbo:[4,5,240,"OFF"],"Low power":[6,5,60,"OFF"],"High refresh":[8,6,240,"OFF"]};
   const buttons=[...document.querySelectorAll("[data-profile]")];
   buttons.forEach(b=>b.addEventListener("click",()=>{
     const p=b.dataset.profile; const value=values[p]; if(!value)return;
