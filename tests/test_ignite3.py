@@ -20,6 +20,12 @@ with sync_playwright() as p:
  page.fill('#module-search','')
  assert page.locator('[data-category]:visible').count()>5
  page.goto(base+'index.html')
+ page.click('[data-console-profile="turbo"]')
+ assert page.locator('#console-render').inner_text()=='4'
+ assert page.locator('#console-sim').inner_text()=='5'
+ assert page.locator('[data-console-profile="turbo"]').get_attribute('aria-pressed')=='true'
+ page.click('[data-console-profile="competitive"]')
+ assert page.locator('#console-render').inner_text()=='6'
  page.select_option('#overdrive-preset','Turbo')
  assert page.locator('#overdrive-distance').inner_text()=='4'
  assert page.locator('#overdrive-simulation').inner_text()=='5'
@@ -46,6 +52,11 @@ with sync_playwright() as p:
  page.goto(base+'downloads.html')
  page.select_option('[data-platform-picker]','linux')
  assert page.locator('[data-platform="linux"]').is_visible()
+ assert '51167349424/artifacts/17594261322' in page.locator('[data-platform="arm"] a').get_attribute('href')
+ page.click('.integrity summary')
+ page.set_input_files('#jar-check',{'name':'incorrect.jar','mimeType':'application/java-archive','buffer':b'not PVPSE'})
+ page.wait_for_function('document.querySelector("#jar-result").dataset.state === "error"')
+ assert 'Mismatch' in page.locator('#jar-result').inner_text()
  page.goto(base+'community.html')
  page.select_option('#language','en')
  page.click('[data-studio-preset="frost"]')
@@ -83,3 +94,4 @@ with sync_playwright() as p:
  assert not errors,errors
  print('PASS: navigation, 3 languages, desktop/mobile layout, launcher interactions, downloads, HUD drag, keystrokes, presets, validation, local save, reduced motion; no JS exceptions')
  b.close()
+

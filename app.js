@@ -244,3 +244,30 @@ document.querySelectorAll('[data-gallery-preset]').forEach(a=>a.addEventListener
  document.querySelector('#bench-clear').addEventListener('click',()=>{input.value='';rows=[];status.textContent='';render();});
  document.querySelector('#language')?.addEventListener('change',()=>{if(rows.length)render();});
 })();
+
+/* Original local hero preview, mirroring the actual adaptive-profile settings. */
+(()=>{
+ const consoleEl=document.querySelector('#ignite-console');if(!consoleEl)return;
+ const profiles={competitive:[6,5],balanced:[10,8],turbo:[4,5]};
+ const buttons=[...consoleEl.querySelectorAll('[data-console-profile]')];
+ function apply(name){if(!Object.hasOwn(profiles,name))return;consoleEl.dataset.active=name;buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.consoleProfile===name)));document.querySelector('#console-render').textContent=profiles[name][0];document.querySelector('#console-sim').textContent=profiles[name][1];}
+ buttons.forEach(b=>b.addEventListener('click',()=>apply(b.dataset.consoleProfile)));apply('balanced');
+})();
+
+/* Local SHA-256 verification; never upload or execute the selected file. */
+(()=>{
+ const input=document.querySelector('#jar-check'),out=document.querySelector('#jar-result');if(!input||!out)return;
+ let generation=0;
+ function say(en,nl,fr){return ({en,nl,fr})[document.documentElement.lang]||en;}
+ function status(state,message){out.dataset.state=state;out.textContent=message;}
+ input.addEventListener('change',async()=>{
+   const current=++generation,file=input.files?.[0];if(!file){status('','');return;}
+   if(file.size>64*1024*1024){status('error',say('File too large (64 MB maximum).','Bestand te groot (maximaal 64 MB).','Fichier trop volumineux (64 Mo maximum).'));return;}
+   status('',say('Checking locally…','Lokaal controleren…','Vérification locale…'));
+   try{const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());if(current!==generation)return;
+      const actual=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');const expected=document.querySelector('#expected-hash').textContent.trim();
+      if(actual===expected)status('ok',say('Verified: matches the official 5.4.2 release.','Geverifieerd: komt overeen met de officiële 5.4.2-release.','Vérifié : correspond à la version officielle 5.4.2.'));
+      else status('error',say('Mismatch: this is not the official 5.4.2 JAR.','Komt niet overeen met de officiële 5.4.2-JAR.','Ne correspond pas au JAR officiel 5.4.2.'));
+   }catch{if(current===generation)status('error',say('Verification unavailable in this browser.','Verificatie niet beschikbaar in deze browser.','Vérification indisponible dans ce navigateur.'));}
+ });
+})();
