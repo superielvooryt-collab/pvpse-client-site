@@ -43,8 +43,9 @@ with sync_playwright() as p:
  assert 'Invalid' in page.locator('#studio-result').inner_text()
  widget=page.locator('[data-widget="fps"]')
  old=widget.evaluate('(e)=>e.style.left')
+ widget.scroll_into_view_if_needed()
  r=widget.bounding_box()
- page.mouse.move(r['x']+10,r['y']+10);page.mouse.down();page.mouse.move(r['x']+80,r['y']+40,steps=8);page.mouse.up()
+ page.mouse.move(r['x']+r['width']/2,r['y']+r['height']/2);page.mouse.down();page.mouse.move(r['x']+r['width']/2+70,r['y']+r['height']/2+30,steps=8);page.mouse.up()
  assert widget.evaluate('(e)=>e.style.left')!=old
  page.focus('#studio-stage')
  page.keyboard.down('w')
