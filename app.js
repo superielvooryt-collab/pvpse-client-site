@@ -214,3 +214,33 @@
 (()=>{const select=document.querySelector('#overdrive-preset');if(!select)return;const presets={Competitive:[6,5,'—'],Balanced:[10,8,'—'],Visual:[16,10,'—'],Turbo:[4,5,'2'], 'Low power':[6,5,'1']};function refresh(){const [distance,simulation,particles]=presets[select.value];document.querySelector('#overdrive-mode').textContent=select.value;document.querySelector('#overdrive-distance').textContent=distance;document.querySelector('#overdrive-simulation').textContent=simulation;document.querySelector('#overdrive-particles').textContent=particles;}select.addEventListener('change',refresh);refresh();})();
 
 document.querySelectorAll('[data-gallery-preset]').forEach(a=>a.addEventListener('click',()=>document.querySelector('[data-studio-preset="'+a.dataset.galleryPreset+'"]')?.click()));
+
+(()=>{const input=document.querySelector('#bench-input'),results=document.querySelector('#bench-results'),status=document.querySelector('#bench-status');if(!input)return;
+ const lang=document.documentElement;const say=(e,n,f)=>({en:e,nl:n,fr:f}[lang.lang]||e);
+ let rows=[];
+ function parse(){
+   rows=[];const re=/^([A-Za-z0-9 _-]{1,35}): (\d+(?:\.\d+)?) FPS, (\d+(?:\.\d+)?) 1% low, p95 (\d+(?:\.\d+)?)ms, p99 (\d+(?:\.\d+)?)ms; view (\d+), cap (\d+), VSync (true|false); (\d+)x(\d+)$/;
+   if(!input.value.startsWith('PVPSE frame benchmark'))return false;
+   for(const line of input.value.split(/\r?\n/).slice(0,100)){
+     const m=line.trim().match(re);if(!m)continue;
+     const r={name:m[1],fps:Number(m[2]),low:Number(m[3]),p95:Number(m[4]),p99:Number(m[5]),view:Number(m[6]),cap:Number(m[7]),vsync:m[8],resolution:m[9]+'×'+m[10]};
+     if(![r.fps,r.low,r.p95,r.p99].every(n=>Number.isFinite(n)&&n>=0&&n<=100000)||r.fps===0||rows.length>=12)continue;
+     rows.push(r);
+   }return rows.length>0;
+ }
+ function render(){
+   results.replaceChildren();if(!rows.length){results.textContent=say('No measurements loaded.','Geen metingen geladen.','Aucune mesure chargée.');return;}
+   const max=Math.max(...rows.map(r=>r.fps)),base=rows.find(r=>r.name.toLowerCase()==='current');
+   for(const r of rows){
+      const card=document.createElement('article');card.className='bench-result';const h=document.createElement('h3'),name=document.createElement('span'),value=document.createElement('strong');name.textContent=r.name;value.textContent=r.fps.toFixed(1)+' FPS';h.append(name,value);card.append(h);
+      const bar=document.createElement('div');bar.className='bench-track';const fill=document.createElement('i');fill.style.width=(100*r.fps/max)+'%';bar.append(fill);card.append(bar);
+      const detail=document.createElement('p');detail.textContent='1% low: '+r.low.toFixed(1)+' FPS · p95: '+r.p95.toFixed(2)+' ms · p99: '+r.p99.toFixed(2)+' ms';card.append(detail);
+      const settings=document.createElement('p');settings.textContent=say('View','Zichtafstand','Distance')+' '+r.view+' · '+say('FPS cap','FPS-limiet','Limite FPS')+' '+r.cap+' · VSync '+r.vsync+' · '+r.resolution;card.append(settings);
+      if(base&&r!==base&&r.cap===base.cap&&r.vsync===base.vsync&&r.resolution===base.resolution){const delta=document.createElement('p'),pct=(r.fps/base.fps-1)*100;delta.className='bench-delta';delta.textContent=(pct>=0?'+':'')+pct.toFixed(1)+'% '+say('vs Current (same cap and resolution)','vs Current (zelfde limiet en resolutie)','vs Current (même limite et résolution)');card.append(delta);}
+      results.append(card);
+   }
+ }
+ document.querySelector('#bench-read').addEventListener('click',()=>{const valid=parse();render();status.textContent=valid?say('Measured values loaded; scenes must be comparable.','Gemeten waarden geladen; scènes moeten vergelijkbaar zijn.','Mesures chargées ; les scènes doivent être comparables.'):say('Invalid report. Copy it from the in-game benchmark.','Ongeldig rapport. Kopieer het uit de benchmark in Minecraft.','Rapport invalide. Copiez le benchmark du jeu.');});
+ document.querySelector('#bench-clear').addEventListener('click',()=>{input.value='';rows=[];status.textContent='';render();});
+ document.querySelector('#language')?.addEventListener('change',()=>{if(rows.length)render();});
+})();

@@ -23,6 +23,16 @@ with sync_playwright() as p:
  page.select_option('#overdrive-preset','Turbo')
  assert page.locator('#overdrive-distance').inner_text()=='4'
  assert page.locator('#overdrive-simulation').inner_text()=='5'
+ page.select_option('#language','en')
+ page.fill('#bench-input','PVPSE frame benchmark (15s after 3s warmup)\nCurrent: 100.0 FPS, 60.0 1% low, p95 15.00ms, p99 20.00ms; view 10, cap 120, VSync false; 1920x1080\nTurbo: 120.0 FPS, 80.0 1% low, p95 11.00ms, p99 16.00ms; view 4, cap 120, VSync false; 1920x1080')
+ page.click('#bench-read')
+ assert page.locator('.bench-result').count()==2
+ assert '+20.0%' in page.locator('.bench-delta').inner_text()
+ page.click('#bench-clear')
+ assert page.locator('.bench-result').count()==0
+ page.fill('#bench-input','not a benchmark')
+ page.click('#bench-read')
+ assert 'Invalid' in page.locator('#bench-status').inner_text()
  page.goto(base+'launcher.html')
  page.click('[data-demo-tab="performance"]')
  assert page.locator('#demo-performance').is_visible()
