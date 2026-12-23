@@ -58,7 +58,7 @@ with sync_playwright() as p:
  page.goto(base+'downloads.html')
  page.select_option('[data-platform-picker]','linux')
  assert page.locator('[data-platform="linux"]').is_visible()
- assert '51167349424/artifacts/17594261322' in page.locator('[data-platform="arm"] a').get_attribute('href')
+ assert '51367999009/artifacts/17677920610' in page.locator('[data-platform="arm"] a').get_attribute('href')
  page.click('.integrity summary')
  page.set_input_files('#jar-check',{'name':'incorrect.jar','mimeType':'application/java-archive','buffer':b'not PVPSE'})
  page.wait_for_function('document.querySelector("#jar-result").dataset.state === "error"')
