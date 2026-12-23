@@ -49,6 +49,7 @@ with sync_playwright() as p:
  assert page.locator('#demo-performance').is_visible()
  page.select_option('#demo-profile','Visual')
  assert page.locator('#p-render').inner_text()=='16'
+ assert page.locator('#p-sync').inner_text()=='OFF'
  page.click('[data-demo-tab="home"]')
  page.click('#demo-play')
  assert page.locator('#demo-account').is_visible()
@@ -64,6 +65,8 @@ with sync_playwright() as p:
  assert 'Mismatch' in page.locator('#jar-result').inner_text()
  page.goto(base+'profiles.html')
  page.select_option('#language','en')
+ page.select_option('#profile-preset','Visual')
+ assert page.locator('#profile-chart .profile-chart-row').last.locator('strong').all_text_contents()==['OFF','OFF']
  page.select_option('#profile-preset','Turbo')
  page.select_option('#profile-ram','6')
  page.fill('#profile-name','Mac Turbo')

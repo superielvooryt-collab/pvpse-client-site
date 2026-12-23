@@ -150,7 +150,7 @@
 })();
 
 ;(() => {
-  const values={Competitive:[6,5,120,"OFF"],Balanced:[10,8,120,"OFF"],Visual:[16,10,60,"ON"],Turbo:[4,5,240,"OFF"],"Low power":[6,5,60,"OFF"],"High refresh":[8,6,240,"OFF"]};
+  const values={Competitive:[6,5,120,"OFF"],Balanced:[10,8,120,"OFF"],Visual:[16,10,60,"OFF"],Turbo:[4,5,240,"OFF"],"Low power":[6,5,60,"OFF"],"High refresh":[8,6,240,"OFF"]};
   const buttons=[...document.querySelectorAll("[data-profile]")];
   buttons.forEach(b=>b.addEventListener("click",()=>{
     const p=b.dataset.profile; const value=values[p]; if(!value)return;
@@ -282,7 +282,7 @@ document.querySelectorAll('[data-gallery-preset]').forEach(a=>a.addEventListener
  const name=document.querySelector('#profile-name');if(!name)return;
  const $=id=>document.getElementById(id);
  const preset=$('profile-preset'),ram=$('profile-ram'),sound=$('profile-sound'),motion=$('profile-motion'),against=$('profile-against'),chart=$('profile-chart'),code=$('profile-code'),status=$('profile-result');
- const configs={Competitive:[6,5,120,false],Balanced:[10,8,120,false],Turbo:[4,5,240,false],'Low power':[6,5,60,false],'High refresh':[8,6,240,false],Visual:[16,10,60,true],Custom:[null,null,null,null]};
+ const configs={Competitive:[6,5,120,false],Balanced:[10,8,120,false],Turbo:[4,5,240,false],'Low power':[6,5,60,false],'High refresh':[8,6,240,false],Visual:[16,10,60,false],Custom:[null,null,null,null]};
  const validName=n=>typeof n==='string'&&/^[A-Za-z0-9][A-Za-z0-9 _-]{0,23}$/.test(n.trim());
  const say=(en,nl,fr)=>({en,nl,fr})[document.documentElement.lang]||en;
  const label=v=>preset.querySelectorAll('option')[Object.keys(configs).indexOf(v)]?.textContent||v;
