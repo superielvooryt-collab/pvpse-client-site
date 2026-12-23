@@ -6,7 +6,7 @@ with sync_playwright() as p:
  page=b.new_page(viewport={'width':1440,'height':900})
  errors=[]
  page.on('pageerror',lambda e: errors.append(str(e)))
- for f in ['index','features','support','changelog','launcher','downloads','community']:
+ for f in ['index','features','support','changelog','launcher','downloads','community','profiles']:
   page.goto(base+f+'.html')
   assert page.locator('a[href="community.html"]').count()>0, f
   assert page.locator('body').evaluate('(el)=>el.scrollWidth <= innerWidth+1'), (f,page.evaluate('Array.from(document.querySelectorAll(\"*\")).filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,20).map(e=>[e.tagName,e.className,e.getBoundingClientRect().right])'))
@@ -34,6 +34,11 @@ with sync_playwright() as p:
  page.click('#bench-read')
  assert page.locator('.bench-result').count()==2
  assert '+20.0%' in page.locator('.bench-delta').inner_text()
+ page.select_option('#bench-sort','fps')
+ assert page.locator('.bench-result h3').first.inner_text().startswith('Turbo')
+ page.set_input_files('#bench-file',{'name':'report.txt','mimeType':'text/plain','buffer':b'PVPSE frame benchmark\nCurrent: 80.0 FPS, 50.0 1% low, p95 18.00ms, p99 24.00ms; view 10, cap 120, VSync false; 1920x1080'})
+ page.wait_for_function('document.querySelectorAll(".bench-result").length===1')
+ assert '80.0 FPS' in page.locator('.bench-result').inner_text()
  page.click('#bench-clear')
  assert page.locator('.bench-result').count()==0
  page.fill('#bench-input','not a benchmark')
@@ -57,6 +62,25 @@ with sync_playwright() as p:
  page.set_input_files('#jar-check',{'name':'incorrect.jar','mimeType':'application/java-archive','buffer':b'not PVPSE'})
  page.wait_for_function('document.querySelector("#jar-result").dataset.state === "error"')
  assert 'Mismatch' in page.locator('#jar-result').inner_text()
+ page.goto(base+'profiles.html')
+ page.select_option('#language','en')
+ page.select_option('#profile-preset','Turbo')
+ page.select_option('#profile-ram','6')
+ page.fill('#profile-name','Mac Turbo')
+ page.click('#profile-generate')
+ import json
+ config=json.loads(page.locator('#profile-code').input_value())
+ assert config=={'format':'pvpse-profile','version':1,'name':'Mac Turbo','prefs':{'profile':'Turbo','ram':6,'sound':False,'motion':True}}
+ page.click('#profile-reset')
+ page.fill('#profile-code',json.dumps(config))
+ page.click('#profile-import')
+ assert page.locator('#profile-preset').input_value()=='Turbo'
+ assert page.locator('#profile-ram').input_value()=='6'
+ config['prefs']['ram']=99
+ page.fill('#profile-code',json.dumps(config))
+ page.click('#profile-import')
+ assert page.locator('#profile-ram').input_value()=='6'
+ assert 'Invalid' in page.locator('#profile-result').inner_text()
  page.goto(base+'community.html')
  page.select_option('#language','en')
  page.click('[data-studio-preset="frost"]')
@@ -85,7 +109,7 @@ with sync_playwright() as p:
  page.reload()
  assert page.locator('#studio-color').input_value()=='#78d9ff'
  page.set_viewport_size({'width':390,'height':844})
- for f in ['index','launcher','downloads','community','features']:
+ for f in ['index','launcher','downloads','community','features','profiles']:
   page.goto(base+f+'.html')
   assert page.locator('body').evaluate('(el)=>el.scrollWidth <= innerWidth+1'), (f+' mobile overflow',page.evaluate('Array.from(document.querySelectorAll(\"*\")).filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,20).map(e=>[e.tagName,e.className,e.getBoundingClientRect().right])'))
  page.emulate_media(reduced_motion='reduce')

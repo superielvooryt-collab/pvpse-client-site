@@ -231,7 +231,9 @@ document.querySelectorAll('[data-gallery-preset]').forEach(a=>a.addEventListener
  function render(){
    results.replaceChildren();if(!rows.length){results.textContent=say('No measurements loaded.','Geen metingen geladen.','Aucune mesure chargée.');return;}
    const max=Math.max(...rows.map(r=>r.fps)),base=rows.find(r=>r.name.toLowerCase()==='current');
-   for(const r of rows){
+   const sort=document.querySelector('#bench-sort')?.value||'original';
+   const sorted=[...rows];if(sort==='fps'||sort==='low')sorted.sort((a,b)=>b[sort]-a[sort]);else if(sort==='p99')sorted.sort((a,b)=>a.p99-b.p99);
+   for(const r of sorted){
       const card=document.createElement('article');card.className='bench-result';const h=document.createElement('h3'),name=document.createElement('span'),value=document.createElement('strong');name.textContent=r.name;value.textContent=r.fps.toFixed(1)+' FPS';h.append(name,value);card.append(h);
       const bar=document.createElement('div');bar.className='bench-track';const fill=document.createElement('i');fill.style.width=(100*r.fps/max)+'%';bar.append(fill);card.append(bar);
       const detail=document.createElement('p');detail.textContent='1% low: '+r.low.toFixed(1)+' FPS · p95: '+r.p95.toFixed(2)+' ms · p99: '+r.p99.toFixed(2)+' ms';card.append(detail);
@@ -241,7 +243,10 @@ document.querySelectorAll('[data-gallery-preset]').forEach(a=>a.addEventListener
    }
  }
  document.querySelector('#bench-read').addEventListener('click',()=>{const valid=parse();render();status.textContent=valid?say('Measured values loaded; scenes must be comparable.','Gemeten waarden geladen; scènes moeten vergelijkbaar zijn.','Mesures chargées ; les scènes doivent être comparables.'):say('Invalid report. Copy it from the in-game benchmark.','Ongeldig rapport. Kopieer het uit de benchmark in Minecraft.','Rapport invalide. Copiez le benchmark du jeu.');});
- document.querySelector('#bench-clear').addEventListener('click',()=>{input.value='';rows=[];status.textContent='';render();});
+ const fileInput=document.querySelector('#bench-file');let fileGeneration=0;
+ fileInput?.addEventListener('change',async()=>{const gen=++fileGeneration,file=fileInput.files?.[0];if(!file)return;if(file.size>16000){status.textContent=say('Report too large.','Rapport te groot.','Rapport trop volumineux.');return;}try{const value=await file.text();if(gen!==fileGeneration)return;input.value=value;document.querySelector('#bench-read').click();}catch{status.textContent=say('Unable to read file.','Kan bestand niet lezen.','Impossible de lire le fichier.');}});
+ document.querySelector('#bench-sort')?.addEventListener('change',render);
+ document.querySelector('#bench-clear').addEventListener('click',()=>{fileGeneration++;if(fileInput)fileInput.value='';input.value='';rows=[];status.textContent='';render();});
  document.querySelector('#language')?.addEventListener('change',()=>{if(rows.length)render();});
 })();
 
@@ -270,4 +275,35 @@ document.querySelectorAll('[data-gallery-preset]').forEach(a=>a.addEventListener
       else status('error',say('Mismatch: this is not the official 5.4.2 JAR.','Komt niet overeen met de officiële 5.4.2-JAR.','Ne correspond pas au JAR officiel 5.4.2.'));
    }catch{if(current===generation)status('error',say('Verification unavailable in this browser.','Verificatie niet beschikbaar in deze browser.','Vérification indisponible dans ce navigateur.'));}
  });
+})();
+
+/* Cross-platform, portable preferences — same schema as launcher 3.4. */
+(()=>{
+ const name=document.querySelector('#profile-name');if(!name)return;
+ const $=id=>document.getElementById(id);
+ const preset=$('profile-preset'),ram=$('profile-ram'),sound=$('profile-sound'),motion=$('profile-motion'),against=$('profile-against'),chart=$('profile-chart'),code=$('profile-code'),status=$('profile-result');
+ const configs={Competitive:[6,5,120,false],Balanced:[10,8,120,false],Turbo:[4,5,240,false],'Low power':[6,5,60,false],'High refresh':[8,6,240,false],Visual:[16,10,60,true],Custom:[null,null,null,null]};
+ const validName=n=>typeof n==='string'&&/^[A-Za-z0-9][A-Za-z0-9 _-]{0,23}$/.test(n.trim());
+ const say=(en,nl,fr)=>({en,nl,fr})[document.documentElement.lang]||en;
+ const label=v=>preset.querySelectorAll('option')[Object.keys(configs).indexOf(v)]?.textContent||v;
+ function notice(t){status.textContent=t;const other=$('profile-transfer-result');if(other)other.textContent=t;}
+ function current(){if(!validName(name.value))throw Error('name');return {format:'pvpse-profile',version:1,name:name.value.trim(),prefs:{profile:preset.value,ram:Number(ram.value),sound:sound.checked,motion:motion.checked}};}
+ function validate(obj){const keys=(o,k)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).sort().join('|')===k.slice().sort().join('|');if(!keys(obj,['format','version','name','prefs'])||obj.format!=='pvpse-profile'||obj.version!==1||!validName(obj.name)||!keys(obj.prefs,['profile','ram','sound','motion']))return false;let d=obj.prefs;return Object.hasOwn(configs,d.profile)&&[2,3,4,6,8].includes(d.ram)&&typeof d.sound==='boolean'&&typeof d.motion==='boolean';}
+ function render(){
+    chart.replaceChildren();let a=configs[preset.value],b=configs[against.value];
+    let metrics=[[say('Render distance','Zichtafstand','Distance de rendu'),0,16],[say('Simulation distance','Simulatieafstand','Distance de simulation'),1,10],[say('FPS cap','FPS-limiet','Limite FPS'),2,240],[say('VSync','VSync','VSync'),3,1]];
+    for(const [title,idx,max] of metrics){const card=document.createElement('article');card.className='profile-chart-row';const h=document.createElement('h3');h.textContent=title;card.append(h);
+      const bars=document.createElement('div');bars.className='profile-bars';
+      for(const [val,profile,alt] of [[a[idx],preset.value,false],[b[idx],against.value,true]]){const info=document.createElement('div');info.className='profile-bar-info';const n=document.createElement('span'),v=document.createElement('strong');n.textContent=label(profile);v.textContent=val===null?'—':idx===3?(val?'ON':'OFF'):String(val);info.append(n,v);bars.append(info);const track=document.createElement('div');track.className='profile-bar-track'+(alt?' alt':'');const fill=document.createElement('i');fill.style.width=(val===null?0:Number(val)*100/max)+'%';track.append(fill);bars.append(track);}
+      card.append(bars);chart.append(card);
+    }
+ }
+ function generate(){try{const data=current();code.value=JSON.stringify(data,null,2);notice(say('Profile ready.','Profiel klaar.','Profil prêt.'));return data;}catch{notice(say('Use 1–24 letters, numbers, spaces, underscores or hyphens.','Gebruik 1–24 letters, cijfers, spaties, underscores of streepjes.','Utilisez 1–24 lettres, chiffres, espaces, tirets ou underscores.'));name.focus();return null;}}
+ $('profile-generate').addEventListener('click',generate);
+ $('profile-export').addEventListener('click',()=>{const data=generate();if(!data)return;const url=URL.createObjectURL(new Blob([code.value],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=data.name.replaceAll(' ','-')+'.pvpse-profile.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);});
+ $('profile-import').addEventListener('click',()=>{try{const data=JSON.parse(code.value);if(!validate(data))throw Error();name.value=data.name.trim();preset.value=data.prefs.profile;ram.value=String(data.prefs.ram);sound.checked=data.prefs.sound;motion.checked=data.prefs.motion;render();notice(say('Imported settings.','Instellingen geïmporteerd.','Réglages importés.'));}catch{notice(say('Invalid profile. No settings changed.','Ongeldig profiel. Geen instellingen gewijzigd.','Profil invalide. Aucun réglage modifié.'));}});
+ $('profile-copy').addEventListener('click',async()=>{if(!generate())return;try{await navigator.clipboard.writeText(code.value);notice(say('Copied profile.','Profiel gekopieerd.','Profil copié.'));}catch{code.focus();code.select();notice(say('Select and copy the JSON.','Selecteer en kopieer de JSON.','Sélectionnez et copiez le JSON.'));}});
+ $('profile-reset').addEventListener('click',()=>{name.value='My PVPSE';preset.value='Balanced';ram.value='4';sound.checked=false;motion.checked=true;against.value='Turbo';code.value='';notice('');render();});
+ for(const el of [preset,against,$('language')])el.addEventListener('change',render);
+ render();
 })();
