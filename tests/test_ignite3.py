@@ -6,7 +6,7 @@ with sync_playwright() as p:
  page=b.new_page(viewport={'width':1440,'height':900})
  errors=[]
  page.on('pageerror',lambda e: errors.append(str(e)))
- for f in ['index','features','support','changelog','launcher','downloads','community','profiles']:
+ for f in ['index','features','support','changelog','launcher','downloads','community','profiles','terrain']:
   page.goto(base+f+'.html')
   assert page.locator('a[href="community.html"]').count()>0, f
   assert page.locator('body').evaluate('(el)=>el.scrollWidth <= innerWidth+1'), (f,page.evaluate('Array.from(document.querySelectorAll(\"*\")).filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,20).map(e=>[e.tagName,e.className,e.getBoundingClientRect().right])'))
@@ -63,6 +63,16 @@ with sync_playwright() as p:
  page.set_input_files('#jar-check',{'name':'incorrect.jar','mimeType':'application/java-archive','buffer':b'not PVPSE'})
  page.wait_for_function('document.querySelector("#jar-result").dataset.state === "error"')
  assert 'Mismatch' in page.locator('#jar-result').inner_text()
+ page.goto(base+'terrain.html')
+ page.click('#terrain-in')
+ assert page.locator('#terrain-range').inner_text()=='85 m'
+ page.click('#terrain-rotate')
+ assert page.locator('#terrain-heading').inner_text()=='45°'
+ page.select_option('#terrain-category','Portal')
+ assert page.locator('#terrain-count').inner_text()=='1'
+ before=page.locator('#ember-tip').inner_text()
+ page.click('#ember-next')
+ assert page.locator('#ember-tip').inner_text()!=before
  page.goto(base+'profiles.html')
  page.select_option('#language','en')
  page.select_option('#profile-preset','Visual')
@@ -112,7 +122,7 @@ with sync_playwright() as p:
  page.reload()
  assert page.locator('#studio-color').input_value()=='#78d9ff'
  page.set_viewport_size({'width':390,'height':844})
- for f in ['index','launcher','downloads','community','features','profiles']:
+ for f in ['index','launcher','downloads','community','features','profiles','terrain']:
   page.goto(base+f+'.html')
   assert page.locator('body').evaluate('(el)=>el.scrollWidth <= innerWidth+1'), (f+' mobile overflow',page.evaluate('Array.from(document.querySelectorAll(\"*\")).filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,20).map(e=>[e.tagName,e.className,e.getBoundingClientRect().right])'))
  page.emulate_media(reduced_motion='reduce')

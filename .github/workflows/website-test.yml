@@ -1,7 +1,7 @@
 name: Ignite website browser tests
 on:
   push:
-    branches: [main]
+    branches: [main, terrain-lab-preview]
   workflow_dispatch:
 jobs:
   browser:
