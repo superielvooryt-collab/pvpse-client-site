@@ -12,7 +12,7 @@ jobs:
         with:
           node-version: "22"
       - name: Syntax
-        run: node --check app.js
+        run: node --check app.js && node --check voxel-world.js
       - name: Install browser test tools
         run: |
           npm install --no-save playwright
@@ -21,3 +21,12 @@ jobs:
         run: |
           python3 -m http.server 8123 --bind 127.0.0.1 >/tmp/pvpse-http.log 2>&1 &
           node tests/performance-lab.cjs
+      - name: Upload visual review images
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: PVPSE-voxel-site-review
+          path: |
+            pvpse-desktop.png
+            pvpse-mobile.png
+          if-no-files-found: ignore
