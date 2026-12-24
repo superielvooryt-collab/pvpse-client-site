@@ -1,0 +1,23 @@
+name: Performance lab browser tests
+on:
+  push:
+    branches: [main, performance-lab-preview]
+  pull_request:
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Syntax
+        run: node --check app.js
+      - name: Install browser test tools
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Test performance lab
+        run: |
+          python3 -m http.server 8123 --bind 127.0.0.1 >/tmp/pvpse-http.log 2>&1 &
+          node tests/performance-lab.cjs

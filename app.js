@@ -217,7 +217,8 @@ document.querySelectorAll('[data-gallery-preset]').forEach(a=>a.addEventListener
 
 (()=>{const input=document.querySelector('#bench-input'),results=document.querySelector('#bench-results'),status=document.querySelector('#bench-status');if(!input)return;
  const lang=document.documentElement;const say=(e,n,f)=>({en:e,nl:n,fr:f}[lang.lang]||e);
- let rows=[];
+ let rows=[];const baseline=document.querySelector('#bench-base');
+ function updateBaseline(){if(!baseline)return;baseline.replaceChildren();if(!rows.length){let o=document.createElement('option');o.textContent=say('Load a report','Laad een rapport','Chargez un rapport');baseline.append(o);baseline.disabled=true;return;}baseline.disabled=false;rows.forEach((r,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=r.name;baseline.append(o);});let current=rows.findIndex(r=>r.name.toLowerCase()==='current');baseline.value=String(Math.max(0,current));}
  function parse(){
    rows=[];const re=/^([A-Za-z0-9 _-]{1,35}): (\d+(?:\.\d+)?) FPS, (\d+(?:\.\d+)?) 1% low, p95 (\d+(?:\.\d+)?)ms, p99 (\d+(?:\.\d+)?)ms; view (\d+), cap (\d+), VSync (true|false); (\d+)x(\d+)$/;
    if(!input.value.startsWith('PVPSE frame benchmark'))return false;
@@ -230,23 +231,24 @@ document.querySelectorAll('[data-gallery-preset]').forEach(a=>a.addEventListener
  }
  function render(){
    results.replaceChildren();if(!rows.length){results.textContent=say('No measurements loaded.','Geen metingen geladen.','Aucune mesure chargée.');return;}
-   const max=Math.max(...rows.map(r=>r.fps)),base=rows.find(r=>r.name.toLowerCase()==='current');
+   const max=Math.max(...rows.map(r=>Math.max(r.fps,r.low))),base=rows[Number(baseline?.value??0)]||rows[0];
+   const summary=document.createElement('div');summary.className='bench-summary';const best=rows.reduce((a,b)=>a.low>=b.low?a:b);const headline=document.createElement('strong');headline.textContent=best.name+' · '+best.low.toFixed(1)+' FPS';const desc=document.createElement('p');desc.textContent=say('Highest measured 1% low in this report','Hoogste gemeten 1% low in dit rapport','Meilleur 1% low mesuré de ce rapport');summary.append(headline,desc);results.append(summary);
    const sort=document.querySelector('#bench-sort')?.value||'original';
    const sorted=[...rows];if(sort==='fps'||sort==='low')sorted.sort((a,b)=>b[sort]-a[sort]);else if(sort==='p99')sorted.sort((a,b)=>a.p99-b.p99);
    for(const r of sorted){
       const card=document.createElement('article');card.className='bench-result';const h=document.createElement('h3'),name=document.createElement('span'),value=document.createElement('strong');name.textContent=r.name;value.textContent=r.fps.toFixed(1)+' FPS';h.append(name,value);card.append(h);
-      const bar=document.createElement('div');bar.className='bench-track';const fill=document.createElement('i');fill.style.width=(100*r.fps/max)+'%';bar.append(fill);card.append(bar);
+      for(const [caption,metric,cls] of [['AVG',r.fps,'avg'],['1% LOW',r.low,'low']]){const line=document.createElement('div');line.className='bench-bar-row';const label=document.createElement('span');label.textContent=caption;const bar=document.createElement('div');bar.className='bench-track '+cls;const fill=document.createElement('i');fill.style.width=(100*metric/max)+'%';bar.append(fill);const num=document.createElement('b');num.textContent=metric.toFixed(1);line.append(label,bar,num);card.append(line);}
       const detail=document.createElement('p');detail.textContent='1% low: '+r.low.toFixed(1)+' FPS · p95: '+r.p95.toFixed(2)+' ms · p99: '+r.p99.toFixed(2)+' ms';card.append(detail);
       const settings=document.createElement('p');settings.textContent=say('View','Zichtafstand','Distance')+' '+r.view+' · '+say('FPS cap','FPS-limiet','Limite FPS')+' '+r.cap+' · VSync '+r.vsync+' · '+r.resolution;card.append(settings);
-      if(base&&r!==base&&r.cap===base.cap&&r.vsync===base.vsync&&r.resolution===base.resolution){const delta=document.createElement('p'),pct=(r.fps/base.fps-1)*100;delta.className='bench-delta';delta.textContent=(pct>=0?'+':'')+pct.toFixed(1)+'% '+say('vs Current (same cap and resolution)','vs Current (zelfde limiet en resolutie)','vs Current (même limite et résolution)');card.append(delta);}
+      if(base&&r!==base&&r.cap===base.cap&&r.vsync===base.vsync&&r.resolution===base.resolution){const delta=document.createElement('p'),pct=(r.fps/base.fps-1)*100;delta.className='bench-delta';const lowPct=base.low>0?(r.low/base.low-1)*100:null;delta.textContent=(pct>=0?'+':'')+pct.toFixed(1)+'% FPS · '+(lowPct===null?'—':(lowPct>=0?'+':'')+lowPct.toFixed(1)+'% 1% low')+' · vs '+base.name;card.append(delta);}else if(r!==base){const warning=document.createElement('p');warning.className='bench-warning';warning.textContent=say('Different cap, resolution or VSync: no percentage comparison.','Andere limiet, resolutie of VSync: geen procentuele vergelijking.','Limite, résolution ou VSync différente : pas de comparaison en pourcentage.');card.append(warning);}
       results.append(card);
    }
  }
- document.querySelector('#bench-read').addEventListener('click',()=>{const valid=parse();render();status.textContent=valid?say('Measured values loaded; scenes must be comparable.','Gemeten waarden geladen; scènes moeten vergelijkbaar zijn.','Mesures chargées ; les scènes doivent être comparables.'):say('Invalid report. Copy it from the in-game benchmark.','Ongeldig rapport. Kopieer het uit de benchmark in Minecraft.','Rapport invalide. Copiez le benchmark du jeu.');});
+ document.querySelector('#bench-read').addEventListener('click',()=>{const valid=parse();updateBaseline();render();status.textContent=valid?say('Measured values loaded; scenes must be comparable.','Gemeten waarden geladen; scènes moeten vergelijkbaar zijn.','Mesures chargées ; les scènes doivent être comparables.'):say('Invalid report. Copy it from the in-game benchmark.','Ongeldig rapport. Kopieer het uit de benchmark in Minecraft.','Rapport invalide. Copiez le benchmark du jeu.');});
  const fileInput=document.querySelector('#bench-file');let fileGeneration=0;
  fileInput?.addEventListener('change',async()=>{const gen=++fileGeneration,file=fileInput.files?.[0];if(!file)return;if(file.size>16000){status.textContent=say('Report too large.','Rapport te groot.','Rapport trop volumineux.');return;}try{const value=await file.text();if(gen!==fileGeneration)return;input.value=value;document.querySelector('#bench-read').click();}catch{status.textContent=say('Unable to read file.','Kan bestand niet lezen.','Impossible de lire le fichier.');}});
- document.querySelector('#bench-sort')?.addEventListener('change',render);
- document.querySelector('#bench-clear').addEventListener('click',()=>{fileGeneration++;if(fileInput)fileInput.value='';input.value='';rows=[];status.textContent='';render();});
+ document.querySelector('#bench-sort')?.addEventListener('change',render);baseline?.addEventListener('change',render);
+ document.querySelector('#bench-clear').addEventListener('click',()=>{fileGeneration++;if(fileInput)fileInput.value='';input.value='';rows=[];updateBaseline();status.textContent='';render();});
  document.querySelector('#language')?.addEventListener('change',()=>{if(rows.length)render();});
 })();
 
