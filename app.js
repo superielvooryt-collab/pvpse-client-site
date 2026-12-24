@@ -255,10 +255,11 @@ document.querySelectorAll('[data-gallery-preset]').forEach(a=>a.addEventListener
 /* Original local hero preview, mirroring the actual adaptive-profile settings. */
 (()=>{
  const consoleEl=document.querySelector('#ignite-console');if(!consoleEl)return;
- const profiles={competitive:[6,5],balanced:[10,8],turbo:[4,5]};
+ const profiles={competitive:[6,5],balanced:[10,8],turbo:[4,5],visual:[16,10]};
+ const quality={competitive:['Clean interface · fewer effects','Strakke interface · minder effecten','Interface épurée · moins d’effets'],balanced:['Soft glow · rounded interface','Zachte gloed · ronde interface','Lueur douce · interface arrondie'],turbo:['Minimal glow · reduced motion','Minimale gloed · minder beweging','Lueur minimale · animations réduites'],visual:['Rich glow · layered depth · smooth motion','Rijke gloed · diepte · vloeiende beweging','Lueur riche · profondeur · animations fluides']};
  const buttons=[...consoleEl.querySelectorAll('[data-console-profile]')];
- function apply(name){if(!Object.hasOwn(profiles,name))return;consoleEl.dataset.active=name;buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.consoleProfile===name)));document.querySelector('#console-render').textContent=profiles[name][0];document.querySelector('#console-sim').textContent=profiles[name][1];}
- buttons.forEach(b=>b.addEventListener('click',()=>apply(b.dataset.consoleProfile)));apply('balanced');
+ function apply(name){if(!Object.hasOwn(profiles,name))return;consoleEl.dataset.active=name;buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.consoleProfile===name)));document.querySelector('#console-render').textContent=profiles[name][0];document.querySelector('#console-sim').textContent=profiles[name][1];const detail=document.querySelector('#console-quality');if(detail)detail.textContent=quality[name][{en:0,nl:1,fr:2}[document.documentElement.lang]||0];}
+ buttons.forEach(b=>b.addEventListener('click',()=>apply(b.dataset.consoleProfile)));document.querySelector('#language')?.addEventListener('change',()=>apply(consoleEl.dataset.active||'balanced'));apply('balanced');
 })();
 
 /* Local SHA-256 verification; never upload or execute the selected file. */
@@ -273,8 +274,8 @@ document.querySelectorAll('[data-gallery-preset]').forEach(a=>a.addEventListener
    status('',say('Checking locally…','Lokaal controleren…','Vérification locale…'));
    try{const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());if(current!==generation)return;
       const actual=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');const expected=document.querySelector('#expected-hash').textContent.trim();
-      if(actual===expected)status('ok',say('Verified: matches the official 5.4.2 release.','Geverifieerd: komt overeen met de officiële 5.4.2-release.','Vérifié : correspond à la version officielle 5.4.2.'));
-      else status('error',say('Mismatch: this is not the official 5.4.2 JAR.','Komt niet overeen met de officiële 5.4.2-JAR.','Ne correspond pas au JAR officiel 5.4.2.'));
+      if(actual===expected)status('ok',say('Verified: matches the official 5.6.0 release.','Geverifieerd: komt overeen met de officiële 5.6.0-release.','Vérifié : correspond à la version officielle 5.6.0.'));
+      else status('error',say('Mismatch: this is not the official 5.6.0 JAR.','Komt niet overeen met de officiële 5.6.0-JAR.','Ne correspond pas au JAR officiel 5.6.0.'));
    }catch{if(current===generation)status('error',say('Verification unavailable in this browser.','Verificatie niet beschikbaar in deze browser.','Vérification indisponible dans ce navigateur.'));}
  });
 })();

@@ -1,7 +1,7 @@
 name: Performance lab browser tests
 on:
   push:
-    branches: [main, performance-lab-preview]
+    branches: [main, performance-lab-preview, visual-profile-preview]
   pull_request:
 jobs:
   browser:
