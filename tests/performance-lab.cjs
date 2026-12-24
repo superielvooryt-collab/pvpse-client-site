@@ -29,7 +29,7 @@ const assert=require('node:assert/strict');
  await page.setViewportSize({width:390,height:844});
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  await page.goto('http://127.0.0.1:8123/downloads.html',{waitUntil:'networkidle'});
- assert.ok(await page.locator('a[href$="PVPSE-5.6.0.jar"]').count());
+ assert.ok(await page.locator('a[href$="PVPSE-5.7.0.jar"]').count());
  assert.equal(await page.locator('[data-platform="win"] .platform-arch').innerText(),'x64 · EXE · 3.8.0');
  assert.equal(await page.locator('[data-platform="arm"] .platform-arch').innerText(),'Apple Silicon · ARM64 · 3.8.0');
  assert.equal(await page.locator('[data-platform="intel"] .platform-arch').innerText(),'Intel · x86_64 · 3.8.0');

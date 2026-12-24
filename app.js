@@ -274,8 +274,8 @@ document.querySelectorAll('[data-gallery-preset]').forEach(a=>a.addEventListener
    status('',say('Checking locally…','Lokaal controleren…','Vérification locale…'));
    try{const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());if(current!==generation)return;
       const actual=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');const expected=document.querySelector('#expected-hash').textContent.trim();
-      if(actual===expected)status('ok',say('Verified: matches the official 5.6.0 release.','Geverifieerd: komt overeen met de officiële 5.6.0-release.','Vérifié : correspond à la version officielle 5.6.0.'));
-      else status('error',say('Mismatch: this is not the official 5.6.0 JAR.','Komt niet overeen met de officiële 5.6.0-JAR.','Ne correspond pas au JAR officiel 5.6.0.'));
+      if(actual===expected)status('ok',say('Verified: matches the official 5.7.0 release.','Geverifieerd: komt overeen met de officiële 5.7.0-release.','Vérifié : correspond à la version officielle 5.7.0.'));
+      else status('error',say('Mismatch: this is not the official 5.7.0 JAR.','Komt niet overeen met de officiële 5.7.0-JAR.','Ne correspond pas au JAR officiel 5.7.0.'));
    }catch{if(current===generation)status('error',say('Verification unavailable in this browser.','Verificatie niet beschikbaar in deze browser.','Vérification indisponible dans ce navigateur.'));}
  });
 })();
