@@ -39,10 +39,14 @@ const assert=require('node:assert/strict');
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  await page.screenshot({path:'pvpse-mobile.png',fullPage:false});
  await page.goto('http://127.0.0.1:8123/downloads.html',{waitUntil:'networkidle'});
- assert.ok(await page.locator('a[href$="PVPSE-5.7.0.jar"]').count());
+ assert.ok(await page.locator('a[href$="PVPSE-5.8.0.jar"]').count());
+ assert.equal(await page.locator('#expected-hash').innerText(),'ae8de419081a0c785016ab5cefb7beeab2dd06c7723aeb65765edb95fe99423f');
  assert.equal(await page.locator('[data-platform="win"] .platform-arch').innerText(),'x64 · EXE · 3.8.0');
  assert.equal(await page.locator('[data-platform="arm"] .platform-arch').innerText(),'Apple Silicon · ARM64 · 3.8.0');
  assert.equal(await page.locator('[data-platform="intel"] .platform-arch').innerText(),'Intel · x86_64 · 3.8.0');
+ await page.goto('http://127.0.0.1:8123/changelog.html',{waitUntil:'networkidle'});
+ assert.ok(await page.locator('a[href$="PVPSE-5.8.0.jar"]').count());
+ assert.match(await page.locator('.timeline article').first().innerText(),/Ember Adventure/);
  assert.equal(errors.length,0,errors.join('\n'));
  } finally {await browser.close();}
 })().catch(err=>{console.error(err);process.exit(1);});
